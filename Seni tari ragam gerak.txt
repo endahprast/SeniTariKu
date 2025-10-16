@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Seni Tari Jawa Tengah Kelas XI</title>
+    <style>
+        /* CSS untuk Gaya Elegan, Biru-Putih, dan Minimalis */
+        :root {
+            --color-primary: #1e88e5; /* Biru terang */
+            --color-secondary: #42a5f5; /* Biru yang lebih muda untuk hover */
+            --color-background: #f5f5f5; /* Abu-abu sangat terang */
+            --color-text: #333;
+            --color-white: #ffffff;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); /* Bayangan lembut */
+        }
+
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--color-background);
+            color: var(--color-text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+
+        .quiz-container {
+            background-color: var(--color-white);
+            border-radius: 12px;
+            box-shadow: var(--box-shadow);
+            padding: 30px;
+            max-width: 600px;
+            width: 100%;
+            transition: all 0.3s ease-in-out; /* Responsif */
+        }
+
+
+        /* Header Quiz */
+        .quiz-header h1 {
+            color: var(--color-primary);
+            font-size: 1.8em;
+            margin-bottom: 5px;
+            border-bottom: 2px solid var(--color-primary);
+            padding-bottom: 10px;
+        }
+
+
+        .progress-text {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 20px;
+        }
+
+
+        /* Card Soal */
+        .question-card {
+            margin-top: 20px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background-color: var(--color-white);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); /* Bayangan lembut */
+            /* Properti untuk animasi transisi halus */
+            opacity: 1;
+            transform: translateX(0);
+            transition: opacity 0.4s ease-in-out, transform 0.4s ease-in-out;
+        }
+
+
+        /* Opsi Jawaban */
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 15px;
+        }
+
+
+        .option-item {
+            margin-bottom: 10px;
+        }
+
+
+        .option-item label {
+            display: block;
+            padding: 12px 15px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background-color: #fcfcfc;
+        }
+
+
+        .option-item label:hover {
+            background-color: #e3f2fd; /* Warna hover biru muda */
+            border-color: var(--color-secondary);
+        }
+
+
+        .option-item input[type="radio"] {
+            margin-right: 10px;
+            accent-color: var(--color-primary);
+        }
+        
+        /* Tombol Navigasi */
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+
+
+        .navigation button {
+            background-color: var(--color-primary);
+            color: var(--color-white);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+
+
+        .navigation button:hover:not(:disabled) {
+            background-color: var(--color-secondary);
+        }
+
+
+        .navigation button:disabled {
+            background-color: #bbbbbb;
+            cursor: not-allowed;
+        }
+
+
+        /* Tampilan Hasil */
+        .results {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+
+        .results h2 {
+            color: var(--color-primary);
+            font-size: 2.2em;
+            margin-bottom: 15px;
+        }
+
+
+        .results p {
+            font-size: 1.5em;
+            font-weight: 500;
+        }
+
+
+        /* Responsif Sederhana */
+        @media (max-width: 650px) {
+            .quiz-container {
+                padding: 20px;
+                margin: 10px;
+            }
+            .navigation button {
+                padding: 10px 15px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+
+    <div class="quiz-container">
+        <div class="quiz-header">
+            <h1>Kuis Seni Tari: Ragam Gerak Dasar Tari Tradisional Jawa Tengah</h1>
+            <p class="progress-text" id="progress-text">Soal 1 dari 10</p>
+        </div>
+
+
+        <div id="quiz-area">
+            <div id="question-display" class="question-card">
+                </div>
+            
+            <div class="navigation">
+                <button id="prev-btn" disabled>« Sebelumnya</button>
+                <button id="next-btn">Selanjutnya »</button>
+            </div>
+        </div>
+
+
+        <div id="results-area" class="results" style="display:none;">
+            <h2>Kuis Selesai!</h2>
+            <p id="score-text"></p>
+        </div>
+
+
+    </div>
+
+
+    <script>
+        // DATA SOAL: 10 soal pilihan ganda tentang Ragam Gerak Dasar Tari Tradisional Jawa Tengah
+        const questions = [
+            {
+                question: "Gerakan tangan pada tari Jawa di mana keempat jari dirapatkan tegak lurus ke atas, dan ibu jari ditekuk menempel telapak tangan, disebut...",
+                options: {
+                    A: "Ngithing",
+                    B: "Ngrayung / Ngruji",
+                    C: "Ukel",
+                    D: "Boyo Mangap"
+                },
+                answer: "B"
+            },
+            {
+                question: "Sikap tangan di mana ujung jari tengah bertemu dengan ibu jari membentuk lingkaran (seperti huruf 'O'), sementara jari lainnya ditekuk, dikenal sebagai...",
+                options: {
+                    A: "Ngruji",
+                    B: "Nyempurit",
+                    C: "Ngithing / Nyekithing",
+                    D: "Ngepel"
+                },
+                answer: "C"
+            },
+            {
+                question: "Gerakan memutar pergelangan tangan berlawanan arah jarum jam, yang sering diakhiri dengan posisi Ngithing, disebut gerakan...",
+                options: {
+                    A: "Ukel",
+                    B: "Seblak Sampur",
+                    C: "Hoyog",
+                    D: "Gilek"
+                },
+                answer: "A"
+            },
+            {
+                question: "Gerak kaki dalam tari Jawa yang dilakukan dengan menghentakkan ujung telapak kaki ke lantai secara lembut (tumit masih menyentuh lantai) disebut...",
+                options: {
+                    A: "Gejug",
+                    B: "Trecet",
+                    C: "Debeg",
+                    D: "Trisig"
+                },
+                answer: "C"
+            },
+            {
+                question: "Gerakan menyibak selendang atau sampur dari sisi badan ke belakang dengan elegan, yang lazim ditemui pada Tari Gambyong, disebut...",
+                options: {
+                    A: "Kebyak",
+                    B: "Seblak Sampur",
+                    C: "Ulap-ulap",
+                    D: "Sabetan"
+                },
+                answer: "B"
+            },
+            {
+                question: "Gerak kepala halus yang dimulai dengan menarik dagu, kemudian ditarik dengan leher kembali ke arah tengah, menciptakan kesan anggun, dikenal sebagai...",
+                options: {
+                    A: "Pacak Gulu",
+                    B: "Jiling",
+                    C: "Gilek",
+                    D: "Galieur"
+                },
+                answer: "D"
+            },
+            {
+                question: "Sikap tangan di mana ibu jari membuka lurus ke depan, tidak menempel pada telapak tangan, yang umumnya digunakan pada tari putra gagah, disebut...",
+                options: {
+                    A: "Nggregem",
+                    B: "Boyo Mangap",
+                    C: "Nyempurit",
+                    D: "Ngepel"
+                },
+                answer: "B"
+            },
+            {
+                question: "Gerakan badan dicondongkan ke samping kanan atau kiri yang melibatkan gerakan pinggul, merupakan gerak dasar badan yang disebut...",
+                options: {
+                    A: "Entrag",
+                    B: "Hoyog",
+                    C: "Engkyek",
+                    D: "Oklak"
+                },
+                answer: "B"
+            },
+            {
+                question: "Posisi di mana penari berdiri dengan kedua kaki merendah (lutut ditekuk), merupakan sikap dasar kaki yang disebut...",
+                options: {
+                    A: "Tanjak",
+                    B: "Adeg-adeg",
+                    C: "Mendhak",
+                    D: "Trisig"
+                },
+                answer: "C"
+            },
+            {
+                question: "Gerakan tangan yang menyerupai hormat atau melihat jauh, dengan posisi jari sejajar dengan alis atau dahi, disebut...",
+                options: {
+                    A: "Ngrayung",
+                    B: "Ngithing",
+                    C: "Ulap-ulap",
+                    D: "Sembahan"
+                },
+                answer: "C"
+            }
+        ];
+
+
+        // VARIABEL STATE KUIS
+        let currentQuestionIndex = 0;
+        // Array untuk menyimpan jawaban pengguna (null jika belum dijawab)
+        let userAnswers = new Array(questions.length).fill(null); 
+        
+        // REFERENSI ELEMEN DOM
+        const questionDisplay = document.getElementById('question-display');
+        const progressText = document.getElementById('progress-text');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const quizArea = document.getElementById('quiz-area');
+        const resultsArea = document.getElementById('results-area');
+        const scoreText = document.getElementById('score-text');
+
+
+
+
+        // FUNGSI UTAMA: Menampilkan soal
+        function displayQuestion(direction = 'next') {
+            // Tentukan arah transisi untuk animasi
+            const transitionX = direction === 'next' ? '-20px' : '20px';
+
+
+            // Animasi transisi keluar
+            questionDisplay.style.opacity = '0';
+            questionDisplay.style.transform = `translateX(${transitionX})`;
+
+
+            // Tunggu sebentar untuk efek transisi (200ms)
+            setTimeout(() => {
+                const q = questions[currentQuestionIndex];
+                
+                // --- KONTEN HTML SOAL & OPSI ---
+                let output = `
+                    <p><strong>${currentQuestionIndex + 1}. ${q.question}</strong></p>
+                    <ul class="options-list">
+                `;
+
+
+                // Loop untuk opsi jawaban
+                for (const key in q.options) {
+                    // Cek apakah opsi ini adalah jawaban yang sudah dipilih pengguna
+                    const isChecked = userAnswers[currentQuestionIndex] === key ? 'checked' : '';
+                    output += `
+                        <li class="option-item">
+                            <label>
+                                <input type="radio" name="question-${currentQuestionIndex}" value="${key}" ${isChecked} onchange="saveAnswer('${key}')">
+                                ${key}. ${q.options[key]}
+                            </label>
+                        </li>
+                    `;
+                }
+
+
+                output += `</ul>`;
+                
+                // Memasukkan konten ke DOM
+                questionDisplay.innerHTML = output;
+
+
+                // Update teks progres
+                progressText.textContent = `Soal ${currentQuestionIndex + 1} dari ${questions.length}`;
+                
+                // Update status tombol
+                updateNavigationButtons();
+
+
+                // Animasi transisi masuk
+                questionDisplay.style.opacity = '1';
+                questionDisplay.style.transform = 'translateX(0)';
+
+
+            }, 200); // Durasi transisi
+        }
+
+
+        // FUNGSI: Menyimpan jawaban pengguna
+        function saveAnswer(selectedOption) {
+            // Menyimpan jawaban ke array global berdasarkan indeks soal
+            userAnswers[currentQuestionIndex] = selectedOption;
+        }
+
+
+        // FUNGSI: Mengubah status tombol navigasi
+        function updateNavigationButtons() {
+            // Tombol 'Sebelumnya' dinonaktifkan di soal pertama
+            prevBtn.disabled = currentQuestionIndex === 0;
+
+
+            // Tombol 'Selanjutnya' diubah menjadi 'Lihat Hasil' di soal terakhir
+            if (currentQuestionIndex === questions.length - 1) {
+                nextBtn.textContent = 'Lihat Hasil »';
+            } else {
+                nextBtn.textContent = 'Selanjutnya »';
+            }
+        }
+
+
+        // FUNGSI: Menghitung dan menampilkan hasil akhir
+        function showResults() {
+            let score = 0;
+            // Loop untuk membandingkan jawaban pengguna dengan kunci jawaban
+            for (let i = 0; i < questions.length; i++) {
+                if (userAnswers[i] === questions[i].answer) {
+                    score++;
+                }
+            }
+
+
+            // Menyembunyikan area kuis dan menampilkan area hasil
+            quizArea.style.display = 'none';
+            resultsArea.style.display = 'block';
+
+
+            // Menampilkan skor
+            scoreText.innerHTML = `Skor Anda: <strong>${score}</strong> dari ${questions.length}<br><br>Selamat! Anda telah menyelesaikan kuis Ragam Gerak Dasar Tari Tradisional Jawa Tengah.`;
+        }
+
+
+        // EVENT HANDLER: Tombol Sebelumnya
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                // Pindah ke soal sebelumnya
+                currentQuestionIndex--;
+                displayQuestion('prev');
+            }
+        });
+
+
+        // EVENT HANDLER: Tombol Selanjutnya / Lihat Hasil
+        nextBtn.addEventListener('click', () => {
+            if (currentQuestionIndex < questions.length - 1) {
+                // Pindah ke soal berikutnya
+                currentQuestionIndex++;
+                displayQuestion('next');
+                
+            } else {
+                // Soal terakhir: Tampilkan hasil
+                showResults();
+            }
+        });
+
+
+        // Memulai kuis saat halaman dimuat
+        displayQuestion();
+    </script>
+</body>
+</html>
+
